@@ -1,15 +1,20 @@
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
-from app.routes.documents import router as documents_router
+
+from slowapi import _rate_limit_exceeded_handler
+from slowapi.errors import RateLimitExceeded
+
+from app.config.rate_limiter import limiter
 from app.config.database import (
     db,
     check_database_connection
 )
+
+from app.routes.documents import router as documents_router
 from app.routes.reports import router as reports_router
 from app.routes.auth import router as auth_router
 from app.routes.websites import router as websites_router
-
 
 
 app = FastAPI(
@@ -17,8 +22,15 @@ app = FastAPI(
     description="Personal Data Privacy Management System",
     version="1.0.0"
 )
-app.include_router(websites_router)
-app.include_router(reports_router)
+
+# Rate limiter configuration
+app.state.limiter = limiter
+app.add_exception_handler(
+    RateLimitExceeded,
+    _rate_limit_exceeded_handler
+)
+
+# CORS configuration
 app.add_middleware(
     CORSMiddleware,
     allow_origins=["http://localhost:5173"],
@@ -27,8 +39,12 @@ app.add_middleware(
     allow_headers=["*"]
 )
 
+# Register routers
 app.include_router(auth_router)
 app.include_router(documents_router)
+app.include_router(websites_router)
+app.include_router(reports_router)
+
 
 @app.get("/")
 def home():

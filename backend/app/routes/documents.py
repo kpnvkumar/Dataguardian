@@ -4,10 +4,11 @@ from fastapi import (
     UploadFile,
     File,
     HTTPException,
-    Depends
+    Depends,
+    Request
 )
 from collections import Counter
-
+from app.config.rate_limiter import limiter
 from app.services.ai_service import generate_ai_response
 from datetime import datetime, timezone
 from pathlib import Path
@@ -32,11 +33,12 @@ document_scans = db["document_scans"]
 
 
 @router.post("/document")
+@limiter.limit("5/minute")
 async def scan_document(
+    request: Request,
     file: UploadFile = File(...),
     current_user: dict = Depends(get_current_user)
 ):
-
     if not file.filename:
         raise HTTPException(
             status_code=400,

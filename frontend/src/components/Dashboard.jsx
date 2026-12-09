@@ -4,6 +4,7 @@ import { useLocation, useNavigate } from "react-router-dom";
 import api from "../services/api";
 import "./Dashboard.css";
 import Reports from "./Reports";
+import ReactMarkdown from "react-markdown";
 function Dashboard({ user, onLogout }) 
 {
     const navigate = useNavigate();
@@ -51,10 +52,16 @@ function Dashboard({ user, onLogout })
 
             setResult(response.data);
         } catch (err) {
-            setError(
-                err.response?.data?.detail ||
-                "Website scanning failed. Please try again."
-            );
+            if (err.response?.status === 429) {
+    setError(
+        "Too many scan requests. Please wait one minute before trying again."
+    );
+} else {
+    setError(
+        err.response?.data?.detail ||
+        "Website scanning failed. Please try again."
+    );
+}
         } finally {
             setLoading(false);
         }
@@ -324,7 +331,9 @@ function Dashboard({ user, onLogout })
 
                                         {result.ai_status === "completed" && result.ai_analysis ? (
                                             <div className="ai-analysis-content">
-                                                {result.ai_analysis}
+                                                <ReactMarkdown>
+                                                    {result.ai_analysis}
+                                                </ReactMarkdown>
                                             </div>
                                         ) : (
                                             <p>

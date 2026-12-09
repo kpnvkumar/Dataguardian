@@ -6,7 +6,8 @@ from app.services.ai_service import generate_ai_response
 from app.config.database import db
 from app.config.security import get_current_user
 from app.services.website_scanner import scan_website
-
+from fastapi import Request
+from app.config.rate_limiter import limiter
 router = APIRouter(
     prefix="/api/scans",
     tags=["Website Scanner"]
@@ -18,13 +19,15 @@ class WebsiteScanRequest(BaseModel):
 
 
 @router.post("/website")
+@limiter.limit("5/minute")
 async def website_scan(
-    request: WebsiteScanRequest,
+    request: Request,
+    body: WebsiteScanRequest,
     current_user=Depends(get_current_user)
 ):
     try:
-        result = await scan_website(str(request.url))
-
+        #result = await scan_website(str(request.url))
+        result = await scan_website(str(body.url))
         high = sum(
             1 for finding in result["findings"]
             if finding["severity"] == "High"
