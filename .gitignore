@@ -16,3 +16,4 @@ dist/
 # MongoDB backups
 mongo-backup/
 docker-backup/
+atlas-backup/
