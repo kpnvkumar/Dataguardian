@@ -12,3 +12,7 @@ __pycache__/
 # Node.js and build output
 node_modules/
 dist/
+
+# MongoDB backups
+mongo-backup/
+docker-backup/
