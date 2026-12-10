@@ -5,7 +5,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from slowapi import _rate_limit_exceeded_handler
 from slowapi.errors import RateLimitExceeded
 
-from app.config.rate_limiter import limiter
+from app.config.rate_limiter import check_redis_connection, limiter
 from app.config.database import (
     db,
     check_database_connection
@@ -66,5 +66,16 @@ def database_health():
             "status": "connected",
             "database": db.name
         }
+
+    return {"status": "disconnected"}
+
+
+@app.get("/redis-health")
+def redis_health():
+    connection_status = check_redis_connection()
+    if connection_status is None:
+        return {"status": "disabled"}
+    if connection_status:
+        return {"status": "connected"}
 
     return {"status": "disconnected"}
